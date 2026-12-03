@@ -1,0 +1,19 @@
+{
+  "name": "life-dots",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Erzeugt ein A3-Poster mit einem Punkt für jeden Lebenstag – gelebt (schwarz) und statistisch noch zu erleben (weiß) – und stellt es als PDF bereit.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "jspdf": "^3.0.4"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}
