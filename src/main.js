@@ -49,7 +49,7 @@ function yearBlock(year, life) {
   const isCurrent = year === life.today.y;
   const label = `${year}: ${filled.length} ${filled.length === 1 ? 'Tag' : 'Tage'} gelebt, ${open.length} ${open.length === 1 ? 'Tag' : 'Tage'} noch vor dir`;
   const todayRing = today
-    ? `<circle class="today" cx="${today[0]}" cy="${today[1]}" r="0.7" stroke-width="0.12"/>`
+    ? `<circle class="today" cx="${today[0]}" cy="${today[1]}" r="0.72" stroke-width="0.1"/>`
     : '';
   return (
     `<figure class="year${isCurrent ? ' year--current' : ''}">` +

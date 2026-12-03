@@ -4,7 +4,7 @@ import { nf, percentLived, sourceNote, toPrintableText } from './texts.js';
 // A3 hochkant in mm. Maße abgeleitet vom Poster-Entwurf (1123 × 1587 px bei 96 dpi).
 export const PAGE = { width: 297, height: 420 };
 const PX = 25.4 / 96;
-const MARGIN_X = 64 * PX;
+const MARGIN_X = 13;
 const RIGHT = PAGE.width - MARGIN_X;
 const CONTENT_W = RIGHT - MARGIN_X;
 
@@ -13,15 +13,19 @@ const GRID_BOTTOM = 382;
 const COLS = 6;
 const DAYS_PER_ROW = 31;
 const MONTHS = 12;
-const LABEL_H = 17 * PX;
-const COL_GAP_IN_PITCH = 20 / 4.8;
-const MIN_ROW_GAP = 10 * PX;
-const MAX_ROW_GAP = 6;
+const LABEL_H = 4.1;
+const COL_GAP_IN_PITCH = 2.5;
+const MIN_ROW_GAP = 2;
+const MAX_ROW_GAP = 4.5;
 
 export const COLORS = { ink: '#111111', label: '#444444', year: '#5f5f5f', current: '#000000', legend: '#333333' };
 
 // Punktgrößen relativ zum Rasterabstand – identisch auf Webseite und PDF.
-export const DOT = { filledR: 0.38, openR: 0.33, openStroke: 0.15 };
+// Offene Punkte haben denselben Außendurchmesser wie gefüllte, nur mit dünnem Rand,
+// damit gefüllt/offen auch verkleinert (A3 → A4) klar zu unterscheiden bleibt.
+const DOT_R = 0.43;
+const OPEN_STROKE = 0.085;
+export const DOT = { filledR: DOT_R, openR: DOT_R - OPEN_STROKE / 2, openStroke: OPEN_STROKE };
 
 function truncate(measure, text, font, size, charSpace, maxW) {
   if (measure.width(text, font, size, charSpace) <= maxW) return text;
@@ -103,7 +107,7 @@ export function buildPoster({ name, life, measure }) {
     const isCurrent = year === life.today.y;
     text({
       x: bx,
-      y: by + 11 * PX,
+      y: by + 2.9,
       text: String(year),
       font: isCurrent ? 'Inter-SemiBold' : 'Inter-Regular',
       size: 8.25,
