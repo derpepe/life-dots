@@ -4,7 +4,9 @@ Live: https://life-dots.netlify.app/
 
 Web-App, die jeden Tag eines Lebens als Punkt zeigt: schwarz gefüllt die gelebten Tage,
 weiß mit schwarzem Rand die Tage, die statistisch noch kommen. Die Webseite zeigt alle
-Jahre als Raster (ein Block je Jahr, eine Zeile je Monat). Beim Überfahren oder Antippen
+Jahre als Raster (ein Block je Jahr, eine Zeile je Monat). Auf dem Desktop wählt sie die
+Spaltenzahl so, dass das ganze Leben ohne Scrollen ins Fenster passt; mobil scrollt sie in
+2–4 Spalten. Beim Überfahren oder Antippen
 eines Punkts erscheinen Datum und Tagesnummer. Dasselbe Bild gibt es als A3-Vektor-PDF zum Herunterladen.
 
 Eingaben: **Name**, **Geburtsdatum** und die **Sterbetafel** (Männer/Frauen). Die amtliche

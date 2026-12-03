@@ -144,7 +144,63 @@ function update() {
   setResultVisible(true);
   $('overline').hidden = !trimmed;
   current = { name, life };
+  fitGrid();
 }
+
+// ---------- Raster an das Fenster anpassen (Desktop) ----------
+const FIT_MIN_VIEWPORT = 900;
+const MIN_PITCH_PX = 3;
+const FALLBACK_PITCH_PX = 5;
+const MAX_GAP_X_PX = 40;
+const LABEL_BLOCK_PX = 14 + 4; // Jahreszahl (line-height) + Abstand zum Raster
+
+/**
+ * Wählt auf dem Desktop die Spaltenzahl, bei der alle Jahre ohne Scrollen ins Fenster
+ * passen und die Punkte so groß wie möglich werden. Mobil gilt die Spaltenzahl aus dem CSS.
+ */
+function fitGrid() {
+  yearsEl.style.removeProperty('--cols');
+  yearsEl.style.removeProperty('--gap-x');
+  if (!current || yearsEl.hidden || window.innerWidth < FIT_MIN_VIEWPORT) return;
+
+  const count = yearsEl.children.length;
+  const cs = getComputedStyle(yearsEl);
+  const gapX = parseFloat(cs.columnGap);
+  const gapY = parseFloat(cs.rowGap);
+  const width = yearsEl.clientWidth;
+  const top = yearsEl.getBoundingClientRect().top + window.scrollY + parseFloat(cs.paddingTop);
+  const height = window.innerHeight - top - 20;
+
+  let best = { cols: 6, pitch: 0 };
+  for (let cols = 4; cols <= 24; cols += 1) {
+    const rows = Math.ceil(count / cols);
+    const pitchW = (width - (cols - 1) * gapX) / (31 * cols);
+    const pitchH = (height - rows * LABEL_BLOCK_PX - (rows - 1) * gapY) / (12 * rows);
+    const pitch = Math.min(pitchW, pitchH);
+    if (pitch > best.pitch) best = { cols, pitch };
+  }
+
+  if (best.pitch < MIN_PITCH_PX) {
+    // Sehr niedriges Fenster: lieber scrollen als winzige Punkte.
+    const cols = Math.max(4, Math.floor((width + gapX) / (31 * FALLBACK_PITCH_PX + gapX)));
+    yearsEl.style.setProperty('--cols', cols);
+    return;
+  }
+
+  // Ist die Höhe der Engpass, wird die übrige Breite auf die Spaltenabstände verteilt.
+  const spare = width - best.cols * 31 * best.pitch;
+  const spreadGap = best.cols > 1 ? Math.min(MAX_GAP_X_PX, spare / (best.cols - 1)) : gapX;
+  yearsEl.style.setProperty('--cols', best.cols);
+  yearsEl.style.setProperty('--gap-x', `${Math.max(gapX, spreadGap)}px`);
+}
+
+let fitFrame;
+const scheduleFit = () => {
+  cancelAnimationFrame(fitFrame);
+  fitFrame = requestAnimationFrame(fitGrid);
+};
+window.addEventListener('resize', scheduleFit);
+document.fonts?.ready.then(scheduleFit);
 
 // ---------- Tooltip je Tag ----------
 function dayAt(svg, clientX, clientY) {

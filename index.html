@@ -13,28 +13,29 @@
   <body>
     <div class="page">
       <header class="topbar">
-        <span class="wordmark" aria-hidden="true"><i class="dot dot--filled"></i><i class="dot dot--open"></i></span>
-        <span class="wordmark-text">life dots</span>
+        <div class="brand">
+          <span class="wordmark" aria-hidden="true"><i class="dot dot--filled"></i><i class="dot dot--open"></i></span>
+          <span class="wordmark-text">life dots</span>
+        </div>
+        <form id="form" class="inputs" novalidate>
+          <label class="field field--name">
+            <span class="field-label">Name</span>
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Dein Name" />
+          </label>
+          <label class="field field--date">
+            <span class="field-label">Geburtsdatum</span>
+            <input id="birth" name="birth" type="date" min="1900-01-01" required />
+          </label>
+          <fieldset class="field field--sex">
+            <legend class="field-label">Sterbetafel</legend>
+            <div class="segmented">
+              <label><input type="radio" name="sex" value="m" /><span>Männer</span></label>
+              <label><input type="radio" name="sex" value="w" /><span>Frauen</span></label>
+            </div>
+          </fieldset>
+        </form>
         <button id="download" type="button" class="button" disabled>PDF herunterladen · A3</button>
       </header>
-
-      <form id="form" class="inputs" novalidate>
-        <label class="field field--name">
-          <span class="field-label">Name</span>
-          <input id="name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Dein Name" />
-        </label>
-        <label class="field field--date">
-          <span class="field-label">Geburtsdatum</span>
-          <input id="birth" name="birth" type="date" min="1900-01-01" required />
-        </label>
-        <fieldset class="field field--sex">
-          <legend class="field-label">Sterbetafel</legend>
-          <div class="segmented">
-            <label><input type="radio" name="sex" value="m" /><span>Männer</span></label>
-            <label><input type="radio" name="sex" value="w" /><span>Frauen</span></label>
-          </div>
-        </fieldset>
-      </form>
       <p id="error" class="error" role="alert" hidden></p>
 
       <main class="sheet">
