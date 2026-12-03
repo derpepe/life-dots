@@ -3,68 +3,74 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lebenstage – jeder Punkt ein Tag</title>
-    <meta name="description" content="Erzeuge ein A3-Poster mit einem Punkt für jeden Tag deines Lebens – gelebt und statistisch noch vor dir – und lade es als PDF herunter." />
+    <title>Jeder Punkt ein Tag – life dots</title>
+    <meta name="description" content="Ein Punkt für jeden Tag deines Lebens: gelebt in Schwarz, statistisch noch vor dir in Weiß. Als A3-Poster zum Herunterladen." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='16' r='6' fill='%23111'/%3E%3Ccircle cx='23' cy='16' r='5.2' fill='%23fff' stroke='%23111' stroke-width='1.6'/%3E%3C/svg%3E" />
+    <link rel="preload" href="/fonts/SpaceGrotesk-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div class="app">
-      <aside class="panel">
-        <header class="brand">
-          <h1>Lebenstage</h1>
-          <p>Ein Punkt für jeden Tag deines Lebens. Schwarz: gelebt. Weiß: statistisch noch vor dir.</p>
+    <div class="page">
+      <header class="topbar">
+        <span class="wordmark" aria-hidden="true"><i class="dot dot--filled"></i><i class="dot dot--open"></i></span>
+        <span class="wordmark-text">life dots</span>
+        <button id="download" type="button" class="button" disabled>PDF herunterladen · A3</button>
+      </header>
+
+      <form id="form" class="inputs" novalidate>
+        <label class="field field--name">
+          <span class="field-label">Name</span>
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Dein Name" />
+        </label>
+        <label class="field field--date">
+          <span class="field-label">Geburtsdatum</span>
+          <input id="birth" name="birth" type="date" min="1900-01-01" required />
+        </label>
+        <fieldset class="field field--sex">
+          <legend class="field-label">Sterbetafel</legend>
+          <div class="segmented">
+            <label><input type="radio" name="sex" value="m" /><span>Männer</span></label>
+            <label><input type="radio" name="sex" value="w" /><span>Frauen</span></label>
+          </div>
+        </fieldset>
+      </form>
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <main class="sheet">
+        <header class="head">
+          <div class="head-main">
+            <p id="overline" class="overline" hidden></p>
+            <h1>Jeder Punkt ein Tag.</h1>
+            <p id="dates" class="dates" hidden></p>
+          </div>
+          <dl id="stats" class="stats" hidden>
+            <div><dt>Tage gelebt</dt><dd id="stat-lived" class="stat-strong"></dd></div>
+            <div><dt>Tage noch vor mir</dt><dd id="stat-ahead"></dd></div>
+            <div><dt>des Weges</dt><dd id="stat-pct"></dd></div>
+          </dl>
         </header>
 
-        <form id="form" class="form" novalidate>
-          <label class="field">
-            <span>Name</span>
-            <input id="name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="z. B. Erika Mustermann" />
-          </label>
+        <section id="empty" class="empty">
+          <p>Gib dein Geburtsdatum ein und wähle die Sterbetafel. Dann erscheint hier jeder Tag deines Lebens als Punkt: die gelebten schwarz, die statistisch noch kommenden weiß.</p>
+        </section>
 
-          <label class="field">
-            <span>Geburtsdatum</span>
-            <input id="birth" name="birth" type="date" min="1900-01-01" required />
-          </label>
+        <section id="years" class="years" aria-label="Lebenstage nach Jahren" hidden></section>
 
-          <fieldset class="field">
-            <legend>Sterbetafel</legend>
-            <div class="segmented">
-              <label><input type="radio" name="sex" value="m" /><span>Männer</span></label>
-              <label><input type="radio" name="sex" value="w" /><span>Frauen</span></label>
-            </div>
-            <small>Die amtliche Sterbetafel wird getrennt nach Geschlecht geführt.</small>
-          </fieldset>
-
-          <p id="error" class="error" role="alert" hidden></p>
-
-          <dl id="facts" class="facts" hidden>
-            <div><dt>Gelebt</dt><dd id="fact-lived"></dd></div>
-            <div><dt>Noch vor dir</dt><dd id="fact-ahead"></dd></div>
-            <div><dt>Statistisches Lebensende</dt><dd id="fact-death"></dd></div>
-          </dl>
-
-          <button id="download" type="submit" class="button" disabled>PDF herunterladen (A3)</button>
-        </form>
-
-        <footer class="note">
-          <p>
-            Grundlage ist die Allgemeine Sterbetafel 2022/2024 für Deutschland des Statistischen Bundesamtes:
-            Zum letzten Geburtstag wird die fernere Lebenserwartung für dein Alter addiert.
-            Das ist ein Durchschnittswert, keine persönliche Vorhersage.
-          </p>
-          <p>Alles wird in deinem Browser berechnet. Es werden keine Daten übertragen oder gespeichert.</p>
-        </footer>
-      </aside>
-
-      <main class="stage">
-        <div id="preview" class="sheet" aria-live="polite">
-          <div class="placeholder">
-            <p>Gib dein Geburtsdatum ein und wähle die Sterbetafel – hier erscheint dein Poster.</p>
+        <footer id="foot" class="foot" hidden>
+          <div class="legend">
+            <span><i class="dot dot--filled"></i>gelebter Tag</span>
+            <span><i class="dot dot--open"></i>Tag, der noch kommt</span>
+            <span>Zeile = Monat · Block = Jahr</span>
+            <span id="stand" class="stand"></span>
           </div>
-        </div>
+          <p id="source" class="source"></p>
+        </footer>
       </main>
+
+      <p class="privacy">Alles wird in deinem Browser berechnet. Deine Eingaben verlassen das Gerät nicht und bleiben nur hier im Browser gespeichert.</p>
     </div>
+    <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

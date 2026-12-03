@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { completedAge, computeLife, parseIsoDate } from '../src/compute.js';
+import fs from 'node:fs';
+import { FONT_NAMES, createMeasurer } from '../src/fonts.js';
 import { buildPoster } from '../src/layout.js';
+import { toPrintableText } from '../src/texts.js';
 import { LIFE_TABLE } from '../src/lifetable.js';
 
 test('Sterbetafel hat 101 fallende Werte je Geschlecht', () => {
@@ -31,7 +34,10 @@ test('Beispiel: Mann, geboren 23.12.1981, Stichtag 03.12.2026', () => {
 
 test('Poster zeichnet genau einen Punkt je Tag', () => {
   const life = computeLife({ birth: { y: 1990, m: 2, d: 28 }, sex: 'w', today: { y: 2026, m: 12, d: 3 } });
-  const poster = buildPoster({ name: 'Test', life });
+  const fontData = Object.fromEntries(
+    FONT_NAMES.map((n) => [n, fs.readFileSync(new URL(`../public/fonts/${n}.ttf`, import.meta.url)).toString('base64')]),
+  );
+  const poster = buildPoster({ name: 'Test', life, measure: createMeasurer(fontData) });
   assert.equal(poster.filled.length, life.livedDays);
   assert.equal(poster.open.length, life.aheadDays);
 });
@@ -47,4 +53,10 @@ test('Über 100 Jahre gilt der Tafelwert für 100', () => {
   assert.equal(life.age, 104);
   assert.equal(life.remainingYears, LIFE_TABLE.w[100]);
   assert.ok(life.deathT > life.todayT);
+});
+
+test('Namen werden auf die eingebetteten Schriftzeichen abgebildet', () => {
+  assert.equal(toPrintableText('Łukasz Müller-Øberg'), 'Łukasz Müller-Øberg');
+  assert.equal(toPrintableText('Đặng Thị'), 'Đang Thi');
+  assert.equal(toPrintableText('  Anna   Lena '), 'Anna Lena');
 });

@@ -1,10 +1,12 @@
 import { jsPDF } from 'jspdf';
+import { registerFonts } from './fonts.js';
 
-/** Poster als A3-PDF (Vektor). Gibt das jsPDF-Dokument zurück. */
-export function renderPdf(poster, { title, subject } = {}) {
+/** Poster als A3-Vektor-PDF mit eingebetteten Schriften. */
+export function renderPdf(poster, fontData, { title, subject } = {}) {
   const { page, texts, lines, filled, open, dot, legendDots } = poster;
   const doc = new jsPDF({ unit: 'mm', format: [page.width, page.height], orientation: 'portrait', compress: true });
-  doc.setProperties({ title: title ?? 'Lebenstage', subject: subject ?? '', creator: 'Lebenstage' });
+  registerFonts(doc, fontData);
+  doc.setProperties({ title: title ?? 'Lebenstage', subject: subject ?? '', creator: 'life-dots' });
 
   for (const l of lines) {
     doc.setDrawColor(l.color);
@@ -27,13 +29,13 @@ export function renderPdf(poster, { title, subject } = {}) {
     } else {
       doc.setFillColor('#ffffff');
       doc.setDrawColor('#111111');
-      doc.setLineWidth(0.2);
+      doc.setLineWidth(0.25);
       doc.circle(ld.x, ld.y, ld.r, 'FD');
     }
   }
 
   for (const t of texts) {
-    doc.setFont('helvetica', t.bold ? 'bold' : 'normal');
+    doc.setFont(t.font, 'normal');
     doc.setFontSize(t.size);
     doc.setTextColor(t.color);
     const options = { align: t.align };

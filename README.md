@@ -1,12 +1,16 @@
-# life-dots – Lebenstage
+# life-dots – Jeder Punkt ein Tag
 
-Web-App, die ein A3-Poster erzeugt: ein Punkt für jeden Tag eines Lebens.
-Schwarz gefüllt sind die gelebten Tage, weiß mit schwarzem Rand die Tage, die
-statistisch noch kommen. Das Poster lässt sich als Vektor-PDF (A3 hoch) herunterladen.
+Live: https://life-dots.netlify.app/
+
+Web-App, die jeden Tag eines Lebens als Punkt zeigt: schwarz gefüllt die gelebten Tage,
+weiß mit schwarzem Rand die Tage, die statistisch noch kommen. Die Webseite zeigt alle
+Jahre als Raster (ein Block je Jahr, eine Zeile je Monat). Beim Überfahren oder Antippen
+eines Punkts erscheinen Datum und Tagesnummer. Dasselbe Bild gibt es als A3-Vektor-PDF zum Herunterladen.
 
 Eingaben: **Name**, **Geburtsdatum** und die **Sterbetafel** (Männer/Frauen). Die amtliche
 Sterbetafel wird nach Geschlecht getrennt geführt, deshalb ist diese Auswahl nötig. Alles
-andere berechnet die App im Browser. Es werden keine Daten übertragen.
+andere berechnet die App im Browser. Es werden keine Daten übertragen; die Eingaben werden
+nur im `localStorage` des Browsers gemerkt.
 
 ## Berechnung
 
@@ -18,6 +22,22 @@ andere berechnet die App im Browser. Es werden keine Daten übertragen.
 - Gezählt werden alle Tage vom Geburtstag bis einschließlich Sterbetag; der heutige Tag gilt als gelebt.
 - Layout: ein Block je Kalenderjahr, eine Zeile je Monat, 6 Blöcke pro Reihe. Die Punktgröße
   passt sich an, damit das ganze Leben auf die Seite passt.
+
+## Schriften
+
+Space Grotesk (Überschriften, Zahlen) und Inter (Text), beide unter SIL Open Font License
+(`public/fonts/OFL-*.txt`). Die Dateien in `public/fonts/` sind Latin-Subsets
+(U+0020–007E, U+00A0–017F, U+0218–021B, U+2000–206F, €, ™, −) der Google-Fonts-Schnitte aus
+`@expo-google-fonts/*`: WOFF2 für die Webseite, TTF zum Einbetten ins PDF. Die Schriften werden
+selbst gehostet, es gibt keine Anfragen an Dritte. Zeichen außerhalb des Subsets werden im PDF
+auf ihre Grundbuchstaben abgebildet (`toPrintableText`).
+
+## Aufbau
+
+- `src/compute.js` – Lebensdaten aus Geburtsdatum und Sterbetafel
+- `src/main.js` – Webseite: Eingaben, Jahresraster, Tooltip, PDF-Button
+- `src/layout.js` – A3-Layout in mm (misst Text mit den eingebetteten Schriften)
+- `src/render-pdf.js`, `src/pdf.js` – PDF-Erzeugung mit jsPDF (wird erst beim Klick geladen)
 
 ## Entwicklung
 
